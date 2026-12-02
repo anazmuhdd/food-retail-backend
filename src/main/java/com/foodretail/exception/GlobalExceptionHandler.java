@@ -2,6 +2,7 @@ package com.foodretail.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -28,6 +29,11 @@ public class GlobalExceptionHandler {
             sb.append(err.getField()).append(": ").append(err.getDefaultMessage());
         }
         return build(HttpStatus.BAD_REQUEST, sb.toString());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, Object>> handleBadJson(HttpMessageNotReadableException ex) {
+        return build(HttpStatus.BAD_REQUEST, "Invalid request payload or enum value");
     }
 
     @ExceptionHandler(AccessDeniedException.class)
