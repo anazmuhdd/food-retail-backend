@@ -142,8 +142,8 @@ public class OrderService {
         if (oldStatus == newStatus) {
             return toResponse(order);
         }
-        if (oldStatus == OrderStatus.CANCELLED) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Cannot change status of a cancelled order");
+        if (oldStatus == OrderStatus.CANCELLED || oldStatus == OrderStatus.COMPLETED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Cannot change status of a " + oldStatus + " order");
         }
 
         if (newStatus == OrderStatus.CANCELLED) {
