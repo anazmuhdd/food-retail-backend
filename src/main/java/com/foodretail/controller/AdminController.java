@@ -7,6 +7,8 @@ import com.foodretail.entity.OrderStatus;
 import com.foodretail.service.AuthService;
 import com.foodretail.service.MenuService;
 import com.foodretail.service.OrderService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/admin")
+@Tag(name = "Admin", description = "Admin-only endpoints for menu, inventory, orders, metrics, and customers (requires ADMIN role)")
 public class AdminController {
 
     private final MenuService menuService;
