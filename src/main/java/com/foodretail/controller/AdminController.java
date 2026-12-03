@@ -7,7 +7,6 @@ import com.foodretail.entity.OrderStatus;
 import com.foodretail.service.AuthService;
 import com.foodretail.service.MenuService;
 import com.foodretail.service.OrderService;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -43,13 +42,13 @@ public class AdminController {
 
     @PutMapping("/menu/{id}")
     public ResponseEntity<FoodItemResponse> updateMenuItem(@PathVariable Long id,
-                                                           @Valid @RequestBody FoodItemRequest req) {
+            @Valid @RequestBody FoodItemRequest req) {
         return ResponseEntity.ok(menuService.updateItem(id, req));
     }
 
     @PatchMapping("/menu/{id}/stock")
     public ResponseEntity<FoodItemResponse> adjustStock(@PathVariable Long id,
-                                                        @Valid @RequestBody StockAdjustRequest req) {
+            @Valid @RequestBody StockAdjustRequest req) {
         return ResponseEntity.ok(menuService.adjustStock(id, req));
     }
 
@@ -74,13 +73,13 @@ public class AdminController {
 
     @PutMapping("/orders/{id}")
     public ResponseEntity<OrderResponse> editOrder(@PathVariable Long id,
-                                                   @Valid @RequestBody AdminEditOrderRequest req) {
+            @Valid @RequestBody AdminEditOrderRequest req) {
         return ResponseEntity.ok(orderService.adminEditOrder(id, req));
     }
 
     @PatchMapping("/orders/{id}/status")
     public ResponseEntity<OrderResponse> updateStatus(@PathVariable Long id,
-                                                      @Valid @RequestBody UpdateOrderStatusRequest req) {
+            @Valid @RequestBody UpdateOrderStatusRequest req) {
         return ResponseEntity.ok(orderService.updateOrderStatus(id, req.status()));
     }
 
