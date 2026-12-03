@@ -5,6 +5,8 @@ import com.foodretail.entity.*;
 import com.foodretail.exception.ApiException;
 import com.foodretail.repository.WalletRepository;
 import com.foodretail.repository.WalletTransactionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,8 @@ import java.util.List;
 
 @Service
 public class WalletService {
+
+    private static final Logger log = LoggerFactory.getLogger(WalletService.class);
 
     private final WalletRepository walletRepository;
     private final WalletTransactionRepository transactionRepository;
@@ -59,8 +63,11 @@ public class WalletService {
         Wallet wallet = walletRepository.findByUserIdForUpdate(userId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Wallet not found"));
 
-        wallet.setBalance(wallet.getBalance().add(amount));
+        BigDecimal previousBalance = wallet.getBalance();
+        wallet.setBalance(previousBalance.add(amount));
         walletRepository.save(wallet);
+        log.info("[Wallet] Top-up userId={} walletId={} amount={} balance: {} -> {}",
+                userId, wallet.getId(), amount, previousBalance, wallet.getBalance());
 
         WalletTransaction tx = new WalletTransaction(
                 wallet,

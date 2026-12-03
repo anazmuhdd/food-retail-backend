@@ -7,6 +7,8 @@ import com.foodretail.repository.UserRepository;
 import com.foodretail.repository.WalletRepository;
 import com.foodretail.repository.WalletTransactionRepository;
 import com.foodretail.security.JwtService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,6 +20,8 @@ import java.util.List;
 
 @Service
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     private final UserRepository userRepository;
     private final WalletRepository walletRepository;
@@ -54,9 +58,11 @@ public class AuthService {
                 Role.CUSTOMER
         );
         user = userRepository.save(user);
+        log.info("[Register] Created customer userId={} email={}", user.getId(), email);
 
         Wallet wallet = new Wallet(user, initialBalance);
         wallet = walletRepository.save(wallet);
+        log.info("[Register] Initialized walletId={} with seed balance={}", wallet.getId(), initialBalance);
 
         WalletTransaction seedTx = new WalletTransaction(
                 wallet,
@@ -86,6 +92,7 @@ public class AuthService {
                 .orElse(BigDecimal.ZERO);
 
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
+        log.info("[Login] Issued JWT for userId={} email={} role={}", user.getId(), user.getEmail(), user.getRole());
         return new AuthResponse(token, new UserSummary(user.getId(), user.getName(), user.getEmail(), user.getRole(), balance));
     }
 

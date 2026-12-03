@@ -4,6 +4,8 @@ import com.foodretail.dto.MenuDtos.*;
 import com.foodretail.entity.FoodItem;
 import com.foodretail.exception.ApiException;
 import com.foodretail.repository.FoodItemRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +14,8 @@ import java.util.List;
 
 @Service
 public class MenuService {
+
+    private static final Logger log = LoggerFactory.getLogger(MenuService.class);
 
     private final FoodItemRepository foodItemRepository;
 
@@ -40,7 +44,10 @@ public class MenuService {
     public FoodItemResponse createItem(FoodItemRequest req) {
         FoodItem item = new FoodItem();
         applyRequest(item, req);
-        return toResponse(foodItemRepository.save(item));
+        FoodItem saved = foodItemRepository.save(item);
+        log.info("[Menu] Created itemId={} name='{}' category='{}' price={} stock={}",
+                saved.getId(), saved.getName(), saved.getCategory(), saved.getPrice(), saved.getStockQuantity());
+        return toResponse(saved);
     }
 
     @Transactional
@@ -48,18 +55,25 @@ public class MenuService {
         FoodItem item = foodItemRepository.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Food item not found"));
         applyRequest(item, req);
-        return toResponse(foodItemRepository.save(item));
+        FoodItem saved = foodItemRepository.save(item);
+        log.info("[Menu] Updated itemId={} name='{}' price={} stock={}",
+                saved.getId(), saved.getName(), saved.getPrice(), saved.getStockQuantity());
+        return toResponse(saved);
     }
 
     @Transactional
     public FoodItemResponse adjustStock(Long id, StockAdjustRequest req) {
         FoodItem item = foodItemRepository.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Food item not found"));
+        int previousStock = item.getStockQuantity();
         item.setStockQuantity(req.stockQuantity());
         if (req.active() != null) {
             item.setActive(req.active());
         }
-        return toResponse(foodItemRepository.save(item));
+        FoodItem saved = foodItemRepository.save(item);
+        log.info("[Menu] Adjusted stock for itemId={} from {} to {} (active={})",
+                saved.getId(), previousStock, saved.getStockQuantity(), saved.isActive());
+        return toResponse(saved);
     }
 
     @Transactional
@@ -68,6 +82,7 @@ public class MenuService {
             throw new ApiException(HttpStatus.NOT_FOUND, "Food item not found");
         }
         foodItemRepository.deleteById(id);
+        log.info("[Menu] Deleted itemId={}", id);
     }
 
     private void applyRequest(FoodItem item, FoodItemRequest req) {

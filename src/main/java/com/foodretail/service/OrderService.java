@@ -4,6 +4,8 @@ import com.foodretail.dto.OrderDtos.*;
 import com.foodretail.entity.*;
 import com.foodretail.exception.ApiException;
 import com.foodretail.repository.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +17,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class OrderService {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
@@ -84,6 +88,8 @@ public class OrderService {
 
             foodItem.setStockQuantity(foodItem.getStockQuantity() - qty);
             foodItemRepository.save(foodItem);
+            log.info("[Order] Reserved itemId={} ('{}') qty={} remainingStock={}",
+                    foodItem.getId(), foodItem.getName(), qty, foodItem.getStockQuantity());
 
             OrderItem oi = new OrderItem(order, foodItem, foodItem.getName(), foodItem.getPrice(), qty);
             orderItems.add(oi);
@@ -101,6 +107,8 @@ public class OrderService {
         order.setTotalAmount(total);
         order.setItems(orderItems);
         order = orderRepository.save(order);
+        log.info("[Order] Placed orderNumber={} orderId={} customerId={} total={} remainingWalletBalance={}",
+                order.getOrderNumber(), order.getId(), customerId, total, wallet.getBalance());
 
         transactionRepository.save(new WalletTransaction(
                 wallet,
